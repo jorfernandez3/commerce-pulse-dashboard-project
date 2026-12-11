@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commerce Pulse | Performance Monitor</title>
+<style>
+:root{--ink:#17243a;--sub:#4c5d73;--line:#dce4ef;--accent:#165fbf;--neg:#ad303b;--pos:#06734d;--paper:#f1f5fa;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main,.hero>div{max-width:1280px;margin:auto;padding-inline:26px}
+.hero{background:#10223d;color:white;border-bottom:5px solid #347ce1}.hero>div{padding-block:29px 27px}.hero h1{font-size:clamp(35px,5vw,57px);letter-spacing:-.06em;line-height:1;margin:7px 0 10px}.hero p{color:#d5e5fb;margin:0}.tag,.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.tag{display:inline-block;background:#dcecff;color:#143a69;padding:5px 9px;border-radius:4px}.eyebrow{color:var(--accent)}
+main{padding-block:20px 34px}.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end}.filters label{display:block;color:var(--sub);font-weight:700;font-size:12px}
+select,button{font:inherit;background:var(--card);border:1px solid #b7c8dc;border-radius:7px;min-height:40px;color:var(--ink);padding:7px 11px}select{display:block;width:100%;margin-top:4px}button{cursor:pointer;font-weight:650}button:hover{background:#edf4ff}select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #307bdf;outline-offset:2px}
+#window{margin:13px 0 14px;color:var(--sub);font-size:13px}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 16px;min-width:0}.metric small{display:block;color:var(--sub);font-weight:700;margin-bottom:4px}.metric strong{display:block;font-size:clamp(22px,2.4vw,36px);line-height:1.12;letter-spacing:-.045em}.metric span{display:block;margin-top:8px;font-size:13px;font-weight:700}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.neutral{color:var(--sub)}.story{margin:14px 0;background:#e8f1ff;border:1px solid #cadcf5;border-left:4px solid var(--accent)}.story p{margin:4px 0}.story button{margin-top:7px;font-size:13px;min-height:34px}.story .note{color:var(--sub)}
+.charts{display:grid;grid-template-columns:1.45fr 1fr;gap:13px;align-items:stretch}.charts h2,.head h2{margin:0;font-size:17px;letter-spacing:-.02em}.caption{font-size:12px;color:var(--sub);margin:3px 0 10px}.chart{width:100%;display:block;max-height:240px}.key{display:flex;gap:15px;font-size:11px;color:var(--sub);margin:0 0 6px}.key span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px;background:#d3ddeb}.key span:last-child::before{background:#b3d3ff}
+.drivers{display:grid;gap:13px;margin:17px 0}.driver{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:13px;font-weight:650}.driver .track{grid-column:span 2;height:8px;background:#edf2f8;border-radius:8px;overflow:hidden}.track span{display:block;height:100%;border-radius:8px}.track .pos{background:#178059}.track .neg{background:#c84956}.track .neutral{background:#a6bad2}.total{display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:10px}
+.table-card{margin-top:13px}.head{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}.scroller{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;border-top:1px solid var(--line);padding:9px 10px}th{color:var(--sub);font-size:11px;text-transform:uppercase;letter-spacing:.04em}th:first-child,td:first-child{text-align:left;padding-left:0}td button{min-height:24px;padding:1px 5px;border:none;color:#154e98;font-size:13px;text-align:left}summary{cursor:pointer;font-weight:700}details{margin-top:14px;font-size:13px;color:var(--sub)}footer{margin-top:13px;color:var(--sub);font-size:12px}
+@media(max-width:850px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:1fr}}@media(max-width:490px){main,.hero>div{padding-inline:13px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.head{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="hero"><div><span class="tag">Portfolio demo · Synthetic data</span><h1>Commerce Pulse</h1><p>Find which markets, categories and channels explain a change in revenue.</p></div></header>
+<main>
+<section class="filters" aria-label="Dashboard filters">
+<label for="market">Market<select id="market"></select></label>
+<label for="category">Category<select id="category"></select></label>
+<label for="channel">Channel<select id="channel"></select></label>
+<label for="period">Compare periods<select id="period"><option value="2">Last 2 vs prior 2 weeks</option><option value="4" selected>Last 4 vs prior 4 weeks</option><option value="8">Last 8 vs prior 8 weeks</option></select></label>
+<button id="reset" type="button">Reset filters</button>
+</section>
+<p id="window" aria-live="polite"></p>
+<section class="kpis" id="kpis" aria-label="Key metrics"></section>
+<section class="card story" id="story" aria-live="polite"></section>
+<div class="charts">
+<section class="card"><h2>Weekly revenue</h2><p class="caption">24 complete weeks · current filters · EUR</p><div class="key"><span>Prior period</span><span>Current period</span></div><div id="trend"></div></section>
+<section class="card"><h2>What drove the change?</h2><p class="caption">Revenue difference by driver · EUR</p><div class="drivers" id="drivers"></div><div id="total" class="total"></div><p class="caption">Traffic → conversion → order value. Calculated per segment, then summed.</p></section>
+</div>
+<section class="card table-card"><div class="head"><div><h2>Segment breakdown</h2><p class="caption">Largest losses first. Select a segment to drill down.</p></div><button id="export" type="button">Export CSV</button></div><div class="scroller"><table><thead><tr><th>Market / Category / Channel</th><th>Prior revenue</th><th>Current revenue</th><th>Revenue change</th><th>Conversion change</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<details><summary>Methodology and limitations</summary><p>Revenue = sessions × conversion rate × average order value. Conversion is total orders / total sessions; ROAS is total sales revenue / ad spend in the simulated data. Ratios are calculated from totals, not averages of segment rates.</p><p>The sequential revenue bridge sums the traffic, conversion and order-value effects. Changing the order changes how interactions are allocated, but not the total. The data were generated for demonstration. The dashboard identifies where to investigate, not what caused the change. It does not measure incremental lift or profit.</p></details>
+<footer>Independent portfolio case · European retail-media scenario · No company or customer data</footer>
+</main>
+<script id="data" type="application/json">__PYTHON_REPORTS__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const $=id=>document.getElementById(id);
+const fids=["market","category","channel"];
+const number=new Intl.NumberFormat("en-IE",{maximumFractionDigits:0});
+const money=new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const compact=new Intl.NumberFormat("en-IE",{notation:"compact",maximumFractionDigits:1});
+const m=x=>money.format(x);
+const sgn=x=>x>0?"↑ ":x<0?"↓ ":"";
+const tone=x=>x>0?"pos":x<0?"neg":"neutral";
+const sd=x=>x>0?"+":x<0?"−":"";
+const diffMoney=x=>sd(x)+m(Math.abs(x));
+const pp=x=>x==null?"—":sd(x)+(Math.abs(x)*100).toFixed(2)+" pp";
+const rate=x=>x==null?"—":(x*100).toFixed(2)+"%";
+const dates=range=>range.join(" → ");
+const pctChange=(a,b)=>a==null||!b?null:(a-b)/b;
+const change=(v,unit,digits=1)=>v==null?"—":sgn(v)+Math.abs(v).toFixed(digits)+unit;
+const esc=text=>String(text).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+let state;
+fids.forEach((id,i)=> D.options[i].forEach(value=>$(id).add(new Option(value,value))));
+function pick(key){
+  fids.forEach((id,i)=>$(id).value=key[i]); render();
+}
+function renderTrend(trend,weeks){
+  const W=630,H=225,left=56,right=17,top=15,bottom=29;
+  const max=Math.max(...trend.map(p=>p[1]))*1.12;
+  const x=i=>left+(i+.5)*(W-left-right)/trend.length,y=v=>H-bottom-v/max*(H-top-bottom);
+  const xstep=x(1)-x(0), last=trend.length;
+  const band=(a,b,fill)=>`<rect x="${x(a)-xstep/2}" y="${top}" width="${(b-a)*xstep}" height="${H-top-bottom}" fill="${fill}"/>`;
+  const ticks=[0,.25,.5,.75,1].map(t=>`<line x1="${left}" y1="${y(max*t)}" x2="${W-right}" y2="${y(max*t)}" stroke="#d3dfea"/><text x="${left-7}" y="${y(max*t)+4}" text-anchor="end">€${compact.format(max*t)}</text>`).join("");
+  const labels=[0,5,11,17,23].map(i=>`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${esc(trend[i][0].slice(5))}</text>`).join("");
+  const pts=trend.map((p,i)=>x(i)+","+y(p[1])).join(" ");
+  const dots=trend.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[1])}" r="5" fill="#165fbf" stroke="white" stroke-width="2"><title>Week of ${esc(p[0])}: ${m(p[1])}</title></circle>`).join("");
+  $("trend").innerHTML=`<svg role="img" aria-label="Line chart of weekly revenue over 24 weeks" viewBox="0 0 ${W} ${H}" class="chart" font-size="12" font-family="system-ui,sans-serif" fill="#4c5d73">${band(last-weeks*2,last-weeks,"#e7edf5")}${band(last-weeks,last,"#dbeaff")}${ticks}${labels}<polyline points="${pts}" fill="none" stroke="#165fbf" stroke-width="3"/>${dots}</svg>`;
+}
+function render(){
+  const weeks=Number($("period").value);
+  state=D.reports[[...fids.map(id=>$(id).value),String(weeks)].join("|")];
+  const a=state.current,b=state.prior;
+  $("window").textContent=`Current: ${dates(state.current_dates)} · Prior: ${dates(state.prior_dates)}`;
+  const cards=[["Revenue",m(a.revenue),pctChange(a.revenue,b.revenue),"%"],["Sessions",number.format(a.sessions),pctChange(a.sessions,b.sessions),"%"],["Conversion rate",rate(a.cvr),a.cvr-b.cvr," pp"],["Avg. order value",m(a.aov),pctChange(a.aov,b.aov),"%"],["ROAS",a.roas.toFixed(2)+"×",a.roas-b.roas,"×"]];
+  $("kpis").innerHTML=cards.map(([name,value,delta,unit])=>`<div class="card metric"><small>${name}</small><strong>${value}</strong><span class="${tone(delta)}">${change(delta==null?null:delta*(unit==="×"?1:100),unit,unit==="%"?1:2)} vs prior</span></div>`).join("");
+  const seg=state.segments[0];
+  const losses=seg.delta<0;
+  let finding=losses? "Largest revenue loss": "Smallest revenue gain";
+  if(!losses&&state.segments.length===1) finding="Selected segment";
+  if(seg.delta===0) finding="Smallest revenue change";
+  const driverNames=["Traffic","Conversion","Order value"];
+  const idx=seg.drivers.indexOf(Math.min(...seg.drivers));
+  const tests=["Check changes in spend, delivery and audience reach.","Check product mix, stock and landing-page conversion before assuming a cause.","Check basket mix, discounts and unit prices."];
+  $("story").innerHTML=`<div class="eyebrow">Analyst note</div><p><strong>${finding}: ${esc(seg.key.join(" · "))}</strong> <span class="${tone(seg.delta)}">(${diffMoney(seg.delta)})</span></p><p class="note">${losses?`Largest negative driver: <strong>${driverNames[idx]}</strong> (${diffMoney(seg.drivers[idx])}). Suggested next check: ${tests[idx]}`:"This selection has no segment with a revenue loss versus the prior period."}</p>${state.segments.length>1?'<button id="focus" type="button">Drill into this segment</button>':''}`;
+  if($("focus")) $("focus").onclick=()=>pick(seg.key);
+  const names=["Traffic","Conversion","Order value"], max=Math.max(1,...state.bridge.map(Math.abs));
+  $("drivers").innerHTML=state.bridge.map((v,i)=>`<div class="driver"><span>${names[i]}</span><span class="${tone(v)}">${diffMoney(v)}</span><div class="track" aria-hidden="true"><span class="${tone(v)}" style="width:${100*Math.abs(v)/max}%"></span></div></div>`).join("");
+  $("total").innerHTML=`<span>Net revenue change</span><span class="${tone(state.total_delta)}">${diffMoney(state.total_delta)}</span>`;
+  renderTrend(state.trend,weeks);
+  $("rows").innerHTML=state.segments.map((r,i)=>`<tr><td><button type="button" data-segment="${i}">${esc(r.key.join(" · "))}</button></td><td>${m(r.previous)}</td><td>${m(r.now)}</td><td class="${tone(r.delta)}">${diffMoney(r.delta)}</td><td class="${tone(r.cvr_now-r.cvr_previous)}">${pp(r.cvr_now-r.cvr_previous)}</td></tr>`).join("");
+}
+[...fids,"period"].forEach(id=>$(id).onchange=render);
+$("reset").onclick=()=>{$("period").value="4";pick(["All","All","All"]);};
+$("rows").onclick=e=>{const el=e.target.closest("[data-segment]");if(el)pick(state.segments[Number(el.dataset.segment)].key);};
+$("export").onclick=()=>{
+ const valid=state.segments;
+ const csv=[["market","category","channel","prior_from","prior_to","current_from","current_to","prior_revenue_eur","current_revenue_eur","revenue_delta_eur","prior_conversion","current_conversion","traffic_effect_eur","conversion_effect_eur","order_value_effect_eur"],
+  ...valid.map(r=>[...r.key,...state.prior_dates,...state.current_dates,r.previous,r.now,r.delta,r.cvr_previous,r.cvr_now,...r.drivers])].map(row=>row.map(x=>'"'+String(x??"").replaceAll('"','""')+'"').join(",")).join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const link=document.createElement("a");link.href=url;link.download="commerce-pulse-segments.csv";
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+render();
+</script>
+</body></html>
