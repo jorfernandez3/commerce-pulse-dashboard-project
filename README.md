@@ -9,16 +9,6 @@ Commerce Pulse answers a commercial question: **Revenue declined. Which markets,
 - **From source:** in the extracted folder, run `python3 pulse.py` (Python 3.10+). This recreates the demo and the CSV; no packages to install.
 - **Local server (optional):** run `python3 pulse.py --serve` and open <http://127.0.0.1:8501>. Stop with Ctrl+C. Use `--port 8502` if needed.
 
-## Demo en 90 segundos
-
-1. Abre la vista general: las últimas 4 semanas bajan **€65.029 (-2,6%)**, aunque las sesiones aumentan **2,3%**. La conversión pasa de **5,05% a 4,92%**.
-2. Pulsa **Drill into this segment**. **Germany → Electronics → Retail Media** pierde **€120.305** y su conversión cae de **4,97% a 2,62%**. Esa pérdida es mayor que la caída agregada porque otros segmentos compensan parte del descenso.
-3. Explica la decisión: revisar disponibilidad, mezcla de productos y conversión por dispositivo o página de destino antes de tocar el presupuesto. El dashboard **localiza** el problema; no demuestra la causa.
-4. Si te preguntan por reproducibilidad, cambia el período a 2 u 8 semanas y descarga el CSV del segmento. El CSV incluye los dos períodos y los efectos del puente de ingresos.
-
-### A short pitch in English
-
-> Commerce Pulse helps a commercial team explain why revenue changed. I start with the overall trend, then drill down by market, category and channel. In this simulated case, revenue fell even though traffic increased. The biggest loss was in German electronics retail media, where conversion declined. That tells me where to investigate next, not what caused the drop.
 
 ## What the code does
 
